@@ -14,6 +14,11 @@ const UserSchema = new mongoose.Schema(
             lowercase: true,
             trim: true
         },
+        password: {
+            type: String,
+            required: true,
+            select: false
+        },
         cpf: {
             type: String,
             required: true,
@@ -32,6 +37,11 @@ const UserSchema = new mongoose.Schema(
         active: {
             type: Boolean,
             default: true
+        },
+        role: {
+            type: String,
+            enum: ["user", "admin"],
+            default: "user"
         }
     },
     {

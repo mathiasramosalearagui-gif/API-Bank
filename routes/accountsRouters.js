@@ -1,18 +1,43 @@
 import express from "express";
 import accountsControllers from "../controllers/accountsControllers.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import adminMiddleware from "../middleware/adminMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", accountsControllers.createAccount)
-router.get("/", accountsControllers.listAllAccounts)
-router.post("/transfer", accountsControllers.transferMoney)
-router.get("/transfer/simulate", accountsControllers.simulateTransfer)
-router.get("/number/:numberAccount", accountsControllers.findAccountForNumber)
-router.get("/:id", accountsControllers.findAccountForID)
-router.get("/:id/statement", accountsControllers.seeExtract)
-router.post("/:id/deposit", accountsControllers.depositIntoAccount)
-router.post("/:id/withdraw", accountsControllers.withdrawMoneyFromTheAccount)
-router.get("/:id/balance", accountsControllers.consultBalance)
-router.get("/:id/withdraw/simulate", accountsControllers.simulateWithdraw)
+//»»»»»»»>Estão todos OK.<«««««««\\
+
+router.post("/", authMiddleware, accountsControllers.createAccount)
+// Criar uma nova conta bancária (apenas para usuários autenticados)
+
+router.get("/",authMiddleware, adminMiddleware, accountsControllers.listAllAccounts)
+// Listar todas as contas (autenticado e administrador)
+
+router.post("/transfer", authMiddleware, accountsControllers.transferMoney)
+// Transferir dinheiro entre contas (autenticado)
+
+router.get("/transfer/simulate", authMiddleware, accountsControllers.simulateTransfer)
+// Simmular tranferencia entre contas (autenticado)
+
+router.get("/number/:numberAccount", authMiddleware, adminMiddleware, accountsControllers.findAccountForNumber)
+// Encontrar conta pelo seu número (autenticado e administrador)
+
+router.get("/:id", authMiddleware, adminMiddleware, accountsControllers.findAccountForID)
+// Encontrar conta pelo seu ID (autenticado e administrador)
+
+router.get("/statement",authMiddleware, accountsControllers.seeExtract)
+// Ver extrato da conta (autenticado)
+
+router.post("/deposit",authMiddleware, accountsControllers.depositIntoAccount)
+// Depositar dinheiro (autenticado)
+
+router.post("/withdraw", authMiddleware, accountsControllers.withdrawMoneyFromTheAccount)
+// Sacar dinheiro (autenticado)
+
+router.get("/balance", authMiddleware, accountsControllers.consultBalance)
+// Consultar saldo da conta (autenticado)
+
+router.get("/withdraw/simulate", authMiddleware, accountsControllers.simulateWithdraw)
+// Simular saque de dinheiro (autenticado)
 
 export default router;

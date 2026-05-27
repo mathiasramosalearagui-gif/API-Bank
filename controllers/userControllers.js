@@ -32,7 +32,7 @@ const findUserForID = async (req, res, next) => {
 const updateUser = async (req, res, next) => {
     try {
         const user = await userService.updateUser(
-            req.params.id,
+            req.user._id,
             req.body
         )
         res.json(user)
@@ -43,7 +43,7 @@ const updateUser = async (req, res, next) => {
 
 const deleteUser = async (req, res, next) => {
     try {
-        const user = await userService.deleteUser(req.params.id)
+        const user = await userService.deleteUser(req.user._id)
         res.json(user)
     } catch (error) {
         next(error)
@@ -70,13 +70,24 @@ const findUserForEmail = async (req, res, next) => {
 
 const getAccountsOfUser = async (req, res, next) => {
     try {
-        const accontsUser = await userService.getAccountsOfUser(req.params.id)
+        const accontsUser = await userService.getAccountsOfUser(req.user._id)
         res.json(accontsUser)
     } catch (error) {
         next(error)
     }
 }
- 
+
+const getMe = async (req, res, next) => {
+    try {
+        res.status(200).json({
+            message: "User logged in successfully.",
+            data: req.user
+        })
+    } catch (error) {
+        next(error);
+    }
+}
+
 export default {
     createUser,
     listAllUsers,
@@ -85,5 +96,6 @@ export default {
     deleteUser,
     findUserForCPF,
     findUserForEmail,
-    getAccountsOfUser
+    getAccountsOfUser,
+    getMe
 }

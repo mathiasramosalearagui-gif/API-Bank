@@ -1,12 +1,12 @@
 import Account from "../models/Account.js";
 import Transaction from "../models/Transaction.js";
 
-const createAccount = async (data) => {
+const createAccount = async (data, userId) => {
     const lastAccount = await Account.findOne().sort({ numberAccount: -1 })
 
     const numberAccount = lastAccount ? lastAccount.numberAccount + 1 : 1;
 
-    const { userId, type, limit } = data
+    const { type, limit } = data
 
     const agency = "00001"
 
@@ -106,8 +106,8 @@ const consultBalance = async (id) => {
     return information
 }
 
-const depositIntoAccount = async (data, id) => {
-    const account = await Account.findById(id)
+const depositIntoAccount = async (data, userId) => {
+    const account = await Account.findOne({ userId: userId })
 
     if (!account) {
         const error = new Error("Account dont find.")
@@ -135,15 +135,15 @@ const depositIntoAccount = async (data, id) => {
         throw error
     }
 
-    const accountId = id;
-    const targetAccount = id;
+    const accountId = userId;
+    const targetAccount = userId;
     const type = "Deposit";
     const balancePrevious = account.balance;
     const balanceCurrent = account.balance + value;
     const status = "Completed";
     account.balance = balanceCurrent;
 
-    account.save();
+    await account.save();
     return Transaction.create({ accountId, targetAccount, type, value, balancePrevious, balanceCurrent, description, status })
 }
 
@@ -212,8 +212,9 @@ const withdrawMoneyFromTheAccount = async (data, id) => {
     return Transaction.create({ accountId, targetAccount, type, value, balancePrevious, balanceCurrent, description, status });
 }
 
-const transferMoney = async (data) => {
-    const { idAccountSource, recipientAccountID, value, description } = data;
+const transferMoney = async (data, userId) => {
+    const { recipientAccountID, value, description } = data;
+    const idAccountSource = await Account.findOne({ userId: userId });
 
     const fromAccount = await Account.findById(idAccountSource);
     if (!fromAccount) {
@@ -416,9 +417,13 @@ const simulateWithdraw = async (data, id) => {
     }
 }
 
-const simulateTransfer = async (data) => {
-    const { idAccountSource, recipientAccountID, value } = data;
+const simulateTransfer = async (data, userId) => {
+    const { recipientAccountID, value } = data;
+
+    const idAccountSource = await Account.findOne({ userId: userId });
+
     const fromAccount = await Account.findById(idAccountSource)
+
     if (!fromAccount) {
         const error = new Error("Account source dont find.")
         error.statusCode = 404;

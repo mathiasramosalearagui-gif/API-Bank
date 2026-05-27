@@ -11,7 +11,7 @@ const listAllTransactions = async (req, res, next) => {
 
 const findTransactionByID = async (req, res, next) => {
     try {
-        const transaction = await transactionsServices.findTransactionByID(req.params.id);
+        const transaction = await transactionsServices.findTransactionByID(req.user._id);
         res.json(transaction)
     } catch (error) {
         next(error)

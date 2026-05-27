@@ -5,6 +5,7 @@ import userRoutes from "./routes/userRoutes.js";
 import accountRoutes from "./routes/accountsRouters.js";
 import transactionRoutes from "./routes/transactionsRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 
 dotenv.config();
 
@@ -20,7 +21,8 @@ app.get("/", (req, res) => {
 app.use("/users", userRoutes);
 app.use("/accounts", accountRoutes);
 app.use("/transaction", transactionRoutes);
-app.use("/admin", adminRoutes)
+app.use("/admin", adminRoutes);
+app.use("/auth", authRoutes);
 
 const startServer = async () => {
     try {

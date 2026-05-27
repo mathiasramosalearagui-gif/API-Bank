@@ -2,7 +2,7 @@ import accountServices from "../services/accountServices.js";
 
 const createAccount = async (req, res, next) => {
     try {
-        const account = await accountServices.createAccount(req.body);
+        const account = await accountServices.createAccount(req.body, req.user._id);
         res.status(201).json(account)
         console.log("Account created successfully.")
     } catch (error) {
@@ -39,7 +39,7 @@ const findAccountForNumber = async (req, res, next) => {
 
 const consultBalance = async (req, res, next) => {
     try {
-        const account = await accountServices.consultBalance(req.params.id)
+        const account = await accountServices.consultBalance(req.user._id)
         res.json(account)
     } catch (error) {
         next(error)
@@ -48,7 +48,7 @@ const consultBalance = async (req, res, next) => {
 
 const depositIntoAccount = async (req, res, next) => {
     try {
-        const account = await accountServices.depositIntoAccount(req.body, req.params.id);
+        const account = await accountServices.depositIntoAccount(req.body, req.user._id);
         res.status(201).json(account)
     } catch (error) {
         next(error)
@@ -57,7 +57,7 @@ const depositIntoAccount = async (req, res, next) => {
 
 const withdrawMoneyFromTheAccount = async (req, res, next) => {
     try {
-        const transaction = await accountServices.withdrawMoneyFromTheAccount(req.body, req.params.id)
+        const transaction = await accountServices.withdrawMoneyFromTheAccount(req.body, req.user._id)
         res.status(201).json(transaction)
     } catch (error) {
         next(error)
@@ -66,7 +66,7 @@ const withdrawMoneyFromTheAccount = async (req, res, next) => {
 
 const transferMoney = async (req, res, next) => {
     try {
-        const information = await accountServices.transferMoney(req.body);
+        const information = await accountServices.transferMoney(req.body, req.user._id);
         res.json(information)
     } catch (error) {
         next(error)
@@ -75,7 +75,7 @@ const transferMoney = async (req, res, next) => {
 
 const seeExtract = async (req, res, next) => {
     try {
-        const information = await accountServices.seeExtract(req.params.id)
+        const information = await accountServices.seeExtract(req.user._id)
         res.json(information)
     } catch (error) {
         next(error)
@@ -84,7 +84,7 @@ const seeExtract = async (req, res, next) => {
 
 const simulateWithdraw = async (req, res, next) => {
     try {
-        const information = await accountServices.simulateWithdraw(req.body, req.params.id)
+        const information = await accountServices.simulateWithdraw(req.body, req.user._id)
         res.json(information)
     } catch (error) {
         next(error)
@@ -93,7 +93,7 @@ const simulateWithdraw = async (req, res, next) => {
 
 const simulateTransfer = async (req, res, next) => {
     try {
-        const information = await accountServices.simulateTransfer(req.body)
+        const information = await accountServices.simulateTransfer(req.body, req.user._id)
         res.json(information)
     } catch (error) {
         next(error)
