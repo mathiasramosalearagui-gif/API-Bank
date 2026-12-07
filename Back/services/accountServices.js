@@ -6,7 +6,7 @@ const createAccount = async (data, userId) => {
 
     const numberAccount = lastAccount ? lastAccount.numberAccount + 1 : 1;
 
-    const { type, limit } = data
+    let { type, limit } = data
 
     const agency = "00001"
 
@@ -16,15 +16,8 @@ const createAccount = async (data, userId) => {
         throw error
     }
 
-    if (!type || !limit) {
-        const error = new Error("Type or Limit are must.")
-        error.statusCode = 400;
-        throw error;
-
-    }
-
-    if (userId.acctive === false) {
-        const error = new Error("The user need am active.");
+    if (!type) {
+        const error = new Error("Type is required.")
         error.statusCode = 400;
         throw error;
     }
@@ -37,16 +30,13 @@ const createAccount = async (data, userId) => {
 
     if (type === "poupanca") {
         limit = 0;
-    }
-
-    if (userId.years < 18 && type === "corrente") {
-        const error = new Error("The user needs am legal age for have current account.")
+    } else if (!limit || limit <= 0) {
+        const error = new Error("Limit is required for current account.")
         error.statusCode = 400;
         throw error;
     }
 
     const blocked = false
-
     const balance = 0;
 
     return Account.create({ userId, numberAccount, limit, agency, type, balance, blocked })
@@ -89,7 +79,7 @@ const findAccountForNumber = async (numberAccount) => {
 }
 
 const consultBalance = async (id) => {
-    const account = await Account.findById(id)
+    const account = await Account.findOne({ userId: id })
 
     if (!account) {
         const error = new Error("Account dont find.")
@@ -98,12 +88,9 @@ const consultBalance = async (id) => {
     }
 
     const { balance, limit } = account;
-
     const totalAvailable = balance + limit;
 
-    const information = { totalAvailable, balance, limit }
-
-    return information
+    return { totalAvailable, balance, limit }
 }
 
 const depositIntoAccount = async (data, userId) => {
@@ -148,7 +135,7 @@ const depositIntoAccount = async (data, userId) => {
 }
 
 const withdrawMoneyFromTheAccount = async (data, id) => {
-    const account = await Account.findById(id)
+    const account = await Account.findOne({ userId: id })
 
     if (!account) {
         const error = new Error("Account dont find.");
@@ -208,7 +195,7 @@ const withdrawMoneyFromTheAccount = async (data, id) => {
     const status = "Completed";
 
     account.balance = balanceCurrent;
-    account.save();
+    await account.save();
     return Transaction.create({ accountId, targetAccount, type, value, balancePrevious, balanceCurrent, description, status });
 }
 
@@ -256,7 +243,7 @@ const transferMoney = async (data, userId) => {
         throw error;
     }
 
-    if (toAccount === fromAccount) {
+    if (toAccount.id === fromAccount.id) {
         const error = new Error("The recipient account must be different from the source account.")
         error.statusCode = 400
         throw error;
@@ -268,18 +255,7 @@ const transferMoney = async (data, userId) => {
             error.statusCode = 400
             throw error;
         }
-    }
-    if (fromAccount.type === "correte") {
-        const adquired = fromAccount.balance + fromAccount.limit;
 
-        if (value > adquired) {
-            const error = new Error("The balance is insufficient.")
-            error.statusCode = 400
-            throw error;
-        }
-    }
-
-    if (fromAccount.type === "poupanca") {
         const accountId = fromAccount;
         const targetAccount = toAccount;
         const type = "Transfer";
@@ -291,8 +267,8 @@ const transferMoney = async (data, userId) => {
         fromAccount.balance = fromAccount.balance - value;
         toAccount.balance = toAccount.balance + value;
 
-        fromAccount.save();
-        toAccount.save();
+        await fromAccount.save();
+        await toAccount.save();
 
         const status = "Completed";
 
@@ -304,7 +280,16 @@ const transferMoney = async (data, userId) => {
             secondTransaction
         }
     }
+
     if (fromAccount.type === "corrente") {
+        const adquired = fromAccount.balance + fromAccount.limit;
+
+        if (value > adquired) {
+            const error = new Error("The balance is insufficient.")
+            error.statusCode = 400
+            throw error;
+        }
+
         if (value <= fromAccount.balance) {
             const accountId = fromAccount;
             const targetAccount = toAccount;
@@ -317,8 +302,8 @@ const transferMoney = async (data, userId) => {
             fromAccount.balance = fromAccount.balance - value;
             toAccount.balance = toAccount.balance + value;
 
-            fromAccount.save();
-            toAccount.save();
+            await fromAccount.save();
+            await toAccount.save();
 
             const status = "Completed";
 
@@ -330,8 +315,6 @@ const transferMoney = async (data, userId) => {
                 secondTransaction
             }
         } else {
-            const adquired = fromAccount.balance + fromAccount.limit;
-
             const accountId = fromAccount;
             const targetAccount = toAccount;
             const type = "Transfer";
@@ -343,14 +326,13 @@ const transferMoney = async (data, userId) => {
             fromAccount.balance = fromAccount.balance - value;
             toAccount.balance = toAccount.balance + value;
 
-            fromAccount.save();
-            toAccount.save();
+            await fromAccount.save();
+            await toAccount.save();
 
             const status = "Completed";
 
             const firstTransaction = await Transaction.create({ accountId, targetAccount, type, value, balancePrevious, balanceCurrent, description, status });
             const secondTransaction = await Transaction.create({ accountId, targetAccount, type, value, balancePrevious: secondBalancePrevious, balanceCurrent: toAccount.balance, description, status });
-
 
             return {
                 message: "The limit has been applied.",
@@ -362,7 +344,7 @@ const transferMoney = async (data, userId) => {
 }
 
 const seeExtract = async (id) => {
-    const account = await Account.findById(id);
+    const account = await Account.findOne({ userId: id });
     if (!account) {
         const error = new Error("Account dont find.")
         error.statusCode = 404;
@@ -375,13 +357,12 @@ const seeExtract = async (id) => {
     return {
         message: "Sents:",
         sent,
-        message: "Receiveds",
         received
     }
 }
 
 const simulateWithdraw = async (data, id) => {
-    const account = await Account.findById(id);
+    const account = await Account.findOne({ userId: id });
     if (!account) {
         const error = new Error("Account dont find.")
         error.statusCode = 404;
@@ -437,7 +418,7 @@ const simulateTransfer = async (data, userId) => {
         throw error;
     }
 
-    if (fromAccount === toAccount) {
+    if (fromAccount.id === toAccount.id) {
         const error = new Error("The recipient account must be different from the source account.")
         error.statusCode = 400
         throw error;

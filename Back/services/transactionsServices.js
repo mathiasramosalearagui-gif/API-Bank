@@ -13,15 +13,12 @@ const listAllTransactions = async () => {
 }
 
 const findTransactionByID = async (id) => {
-    const transaction = await Transaction.findById(id);
+    // Busca todas as transações enviadas ou recebidas vinculadas ao usuário
+    const transactions = await Transaction.find({
+        $or: [{ accountId: id }, { targetAccount: id }]
+    }).sort({ createdAt: -1 });
 
-    if (!transaction) {
-        const error = new Error("Transaction dont find.");
-        error.statusCode = 404
-        throw error;
-    }
-
-    return transaction;
+    return transactions;
 }
 
 const findTransactionByType = async (type) => {
